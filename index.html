@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#080d16">
+<title>IRON MAN: THE STARK LEGACY</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="game"></div>
+<div class="vignette"></div>
+<header class="topbar">
+  <a class="brand" href="#" aria-label="Stark Industries"><span class="arc-mini">✳</span><span>STARK<span class="brand-light"> INDUSTRIES</span></span></a>
+  <div class="chapter"><span class="live-dot"></span><span>NEW YORK CITY</span><i></i><span>09:42 AM</span></div>
+  <button id="settingsBtn" class="icon-button" aria-label="Settings">☼</button>
+</header>
+<main class="hud">
+  <section class="mission-card glass">
+    <div class="eyebrow"><span class="mission-icon">◈</span> ACTIVE DIRECTIVE <span class="line"></span></div>
+    <h1 id="missionTitle">A BETTER ANGEL</h1>
+    <p id="missionText">A distress call is coming from the East River. Suit up and investigate.</p>
+    <div class="mission-bottom"><span class="objective-dot"></span><span id="objectiveText">Reach the emergency beacon</span><span class="distance" id="distance">1.2 KM</span></div>
+  </section>
+  <section class="location-label"><span class="location-kicker">MANHATTAN · MIDTOWN</span><strong id="locationName">STARK TOWER</strong></section>
+  <section class="right-stack">
+    <div class="status-card glass"><div class="status-top"><div><span class="eyebrow">SYSTEM STATUS</span><strong id="statusLabel">ARMOR STANDBY</strong></div><span id="statusIcon" class="status-orb">✳</span></div><div class="meter"><span id="energyFill"></span></div><div class="meter-caption"><span>ARC ENERGY</span><span id="energyValue">100%</span></div></div>
+    <div class="map-card glass"><div class="map-head"><span>MANHATTAN</span><span class="map-zoom">N</span></div><div id="minimap"><div class="map-grid"></div><div class="map-route"></div><span class="map-pin tower-pin">✦</span><span class="map-pin objective-pin">◆</span><span class="player-pin">▲</span></div><div class="map-legend"><span><i class="legend-player"></i> YOU</span><span><i class="legend-objective"></i> OBJECTIVE</span></div></div>
+  </section>
+  <section class="bottom-left"><div class="mode-pill glass"><span class="mode-dot"></span><span id="modeName">TONY STARK</span><span class="mode-sep">/</span><span id="modeSub">CIVILIAN</span></div><div class="prompt glass" id="interactPrompt"><kbd>E</kbd><span>INTERACT</span></div></section>
+  <section class="bottom-center"><div class="control-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>MOVE</span><kbd>SHIFT</kbd><span>SPRINT</span><kbd>SPACE</kbd><span id="flightHint">JUMP</span></div></section>
+  <section class="bottom-right"><button class="suit-button" id="suitBtn"><span class="suit-glyph">◈</span><span><small>SUIT SYSTEM</small><strong id="suitButtonText">DEPLOY ARMOR</strong></span><kbd>Q</kbd></button><div class="tiny-note">WHEEL TO LOOK AROUND</div></section>
+</main>
+<div id="crosshair"><i></i><b></b></div>
+<div id="toast" class="toast glass"></div>
+<div id="intro" class="intro">
+  <div class="intro-content"><div class="intro-mark"><div class="intro-ring"></div><span>✳</span></div><div class="intro-eyebrow">STARK INDUSTRIES · PRESENTS</div><h2>THE STARK<br><em>LEGACY</em></h2><p>One city. A thousand ways to make a difference.</p><button id="beginBtn" class="begin-button">ENTER NEW YORK <span>→</span></button><div class="intro-foot">A SINGLE-PLAYER OPEN-WORLD EXPERIENCE</div></div>
+  <div class="intro-side"><span>MANHATTAN, NEW YORK</span><i></i><span>09:42 AM · CLEAR</span></div>
+</div>
+<div id="interactionModal" class="modal-backdrop"><div class="modal glass"><button class="modal-close" id="closeModal">×</button><div id="modalEyebrow" class="eyebrow">STARK INDUSTRIES</div><h2 id="modalTitle">STARK TOWER</h2><p id="modalBody"></p><div id="modalActions" class="modal-actions"></div></div></div>
+<div id="settings" class="modal-backdrop"><div class="modal glass settings-modal"><button class="modal-close" id="closeSettings">×</button><div class="eyebrow">PERSONAL PREFERENCES</div><h2>FIELD SETTINGS</h2><p>Adjust your Stark Industries field systems.</p><label class="setting-row">Graphics quality<select id="quality"><option>Auto</option><option>Low</option><option>Medium</option><option>High</option><option>Ultra</option></select></label><label class="setting-row">Camera sensitivity<input id="sensitivity" type="range" min="1" max="10" value="5"></label><div class="settings-help">WASD to move · Mouse to look · E to interact<br>Q to deploy suit · Space to fly · Esc to release mouse</div></div></div>
+<div id="touchControls"><div class="touch-pad"><button data-key="w">▲</button><div><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div></div><div class="touch-actions"><button id="touchSuit">SUIT</button><button id="touchFly">FLY</button><button id="touchInteract">USE</button></div><div id="lookPad"></div></div>
+<script type="module" src="game.js"></script>
+</body>
+</html>
