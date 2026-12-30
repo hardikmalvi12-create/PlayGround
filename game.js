@@ -9,17 +9,24 @@ scene.fog=new THREE.FogExp2(0x91b6c5,.0017);
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,1100);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+renderer.useLegacyLights=false;
 game.appendChild(renderer.domElement);
+
+// Soft procedural studio reflection for PBR response on metal, glass and skin.
+const pmrem=new THREE.PMREMGenerator(renderer);const envScene=new THREE.Scene();envScene.background=new THREE.Color(0xc8dde5);
+const envKey=new THREE.Mesh(new THREE.SphereGeometry(20,32,16),new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.BackSide}));envKey.position.set(-35,28,20);envScene.add(envKey);
+scene.environment=pmrem.fromScene(envScene,.045).texture;
 
 scene.add(new THREE.HemisphereLight(0xd9efff,0x4b5358,2.1));
 const sun=new THREE.DirectionalLight(0xffe1af,3.2);sun.position.set(-110,190,80);sun.castShadow=true;
 sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=sun.shadow.camera.bottom=-180;
 sun.shadow.camera.right=sun.shadow.camera.top=180;sun.shadow.bias=-.0002;scene.add(sun);
 
-const mat=(color,rough=.7,metal=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
-const mats={road:mat(0x252b31,.95),side:mat(0x9da19a,.95),glass:mat(0x284453,.25,.48),dark:mat(0x141e27,.65,.32),red:mat(0x9d2027,.28,.72),gold:mat(0xd7a946,.27,.72),skin:mat(0xb78569,.58),pants:mat(0x252d34,.74),shoe:mat(0x111519,.52),glow:new THREE.MeshBasicMaterial({color:0x8ff8ff}),redGlow:new THREE.MeshBasicMaterial({color:0xff594c})};
+const mat=(color,rough=.7,metal=0,clearcoat=0)=>new THREE.MeshPhysicalMaterial({color,roughness:rough,metalness:metal,clearcoat,clearcoatRoughness:.18,envMapIntensity:.9});
+const mats={road:mat(0x252b31,.95),side:mat(0x9da19a,.95),glass:new THREE.MeshPhysicalMaterial({color:0x284453,roughness:.12,metalness:.18,clearcoat:1,clearcoatRoughness:.08,transmission:.12,transparent:true,opacity:.92,envMapIntensity:1.4}),dark:mat(0x141e27,.65,.32),red:mat(0x9d2027,.28,.72,.32),gold:mat(0xd7a946,.27,.72,.18),skin:mat(0xb78569,.52,.02,.12),pants:mat(0x252d34,.74),shoe:mat(0x111519,.52),glow:new THREE.MeshBasicMaterial({color:0x8ff8ff}),redGlow:new THREE.MeshBasicMaterial({color:0xff594c})};
 function box(parent,x,y,z,w,h,d,material,cast=false){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;parent.add(m);return m}
 
 box(scene,0,-.48,0,600,1,600,mat(0x687579));
@@ -62,7 +69,11 @@ const player={x:0,y:0,z:22,vy:0,flying:false,armored:false,energy:100,mission:0,
 const actor=new THREE.Group();scene.add(actor);const body=new THREE.Group();actor.add(body);
 const civilian=new THREE.Group();body.add(civilian);
 box(civilian,0,1.55,0,.63,.78,.34,mat(0x31404a,.55,.18),true);box(civilian,0,1.05,0,.48,.26,.31,mats.pants,true);
-const head=new THREE.Mesh(new THREE.SphereGeometry(.22,16,14),mats.skin);head.position.y=2.15;head.scale.set(.88,1.15,.87);civilian.add(head);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.22,32,24),mats.skin);head.position.y=2.15;head.scale.set(.88,1.15,.87);head.castShadow=true;civilian.add(head);
+const eyeMat=new THREE.MeshPhysicalMaterial({color:0xe9f1f2,roughness:.18,clearcoat:1,clearcoatRoughness:.05});
+for(const side of [-1,1]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.028,12,8),eyeMat);eye.position.set(side*.075,2.18,-.205);eye.scale.set(1.15,.7,.45);civilian.add(eye);const iris=new THREE.Mesh(new THREE.SphereGeometry(.012,10,8),new THREE.MeshPhysicalMaterial({color:0x6c8fa4,roughness:.2,clearcoat:1}));iris.position.set(side*.075,2.18,-.232);civilian.add(iris);const brow=box(civilian,side*.078,2.29,-.205,.09,.012,.012,mat(0x2b1d18,.75));brow.rotation.z=side*.09}
+const mouth=new THREE.Mesh(new THREE.TorusGeometry(.038,.006,6,16,Math.PI),new THREE.MeshStandardMaterial({color:0x7d3f3f,roughness:.5}));mouth.position.set(0,2.055,-.209);mouth.rotation.z=Math.PI;mouth.rotation.x=Math.PI/2;civilian.add(mouth);
+const beard=box(civilian,0,2.02,-.205,.12,.018,.012,mat(0x3b2a22,.82));beard.rotation.z=.02;
 for(const side of [-1,1]){const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.115,.29,5,8),mats.skin);arm.position.set(side*.42,1.52,0);civilian.add(arm);const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.28,5,8),mats.pants);leg.position.set(side*.17,.57,0);civilian.add(leg)}
 
 const armorRed=mat(0x9b171e,.23,.82),armorGold=mat(0xe1b64e,.2,.84);
@@ -71,6 +82,9 @@ function armorMesh(x,y,z,w,h,d,m,round=false){const g=round?new THREE.SphereGeom
 armorMesh(0,1.55,0,.7,.79,.39,armorRed);armorMesh(0,1.19,0,.52,.22,.34,armorRed);armorMesh(0,1.81,-.205,.36,.22,.025,armorGold);
 for(const side of [-1,1]){armorMesh(side*.42,1.79,0,.31,.28,.38,armorGold,true);armorMesh(side*.43,1.51,0,.26,.42,.31,armorRed,true);armorMesh(side*.17,.82,0,.31,.43,.34,armorRed,true);armorMesh(side*.17,.39,0,.3,.38,.32,armorGold,true)}
 const helmet=armorMesh(0,2.16,0,.5,.5,.5,armorRed,true);const faceplate=armorMesh(0,2.16,-.205,.29,.16,.06,armorGold);
+const eyeGlow=new THREE.MeshPhysicalMaterial({color:0xb9fbff,emissive:0x58dce8,emissiveIntensity:2.8,roughness:.12,clearcoat:1});
+for(const side of [-1,1]){const eye=new THREE.Mesh(new THREE.BoxGeometry(.075,.018,.012),eyeGlow);eye.position.set(side*.075,2.18,-.47);eye.rotation.z=side*-.08;suit.add(eye)}
+const mouthLine=new THREE.Mesh(new THREE.BoxGeometry(.11,.012,.012),mat(0x6f1518,.3,.45));mouthLine.position.set(0,2.07,-.47);suit.add(mouthLine);
 const chestArc=new THREE.Mesh(new THREE.CircleGeometry(.15,32),mats.glow);chestArc.position.set(0,1.58,-.208);suit.add(chestArc);suit.visible=false;
 
 // Moving NPCs
@@ -111,7 +125,16 @@ $('#closeModal').onclick=()=>$('#interactionModal').classList.remove('open');
 
 window.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyQ')toggleSuit();if(e.code==='KeyE')interactNow();if(e.code==='KeyP')saveGame();if(e.code==='KeyL')loadGame();if(e.code==='Escape')document.exitPointerLock?.();});
 window.addEventListener('keyup',e=>keys[e.code]=false);
-window.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement){yaw-=e.movementX*.0025;pitch=Math.max(-.25,Math.min(.9,pitch-e.movementY*.002))}});
+let cameraSensitivity=5;
+$('#sensitivity')?.addEventListener('input',e=>{cameraSensitivity=+e.target.value});
+$('#quality')?.addEventListener('change',e=>applyGraphicsQuality(e.target.value));
+function applyGraphicsQuality(value){const mobile=matchMedia('(max-width:800px)').matches;let preset={pixelRatio:1.25,mapSize:1024,shadows:THREE.PCFShadowMap,exposure:1.08};
+ if(value==='Medium')preset={pixelRatio:1.5,mapSize:1536,shadows:THREE.PCFSoftShadowMap,exposure:1.1};
+ if(value==='High'||value==='Auto')preset={pixelRatio:mobile?1.5:1.7,mapSize:2048,shadows:THREE.PCFSoftShadowMap,exposure:1.12};
+ if(value==='Ultra')preset={pixelRatio:2,mapSize:4096,shadows:THREE.VSMShadowMap,exposure:1.14};
+ renderer.setPixelRatio(Math.min(devicePixelRatio,preset.pixelRatio));renderer.shadowMap.type=preset.shadows;renderer.shadowMap.needsUpdate=true;renderer.toneMappingExposure=preset.exposure;sun.shadow.mapSize.set(preset.mapSize,preset.mapSize);sun.shadow.map?.dispose?.();toast(value+' GRAPHICS ENABLED')}
+applyGraphicsQuality('High');
+window.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement){const s=.00155+(cameraSensitivity*.00019);yaw-=e.movementX*s;pitch=Math.max(-.25,Math.min(.9,pitch-e.movementY*s))}});
 
 for(const b of document.querySelectorAll('.touch-pad button')){const code={'w':'KeyW','a':'KeyA','s':'KeyS','d':'KeyD'}[b.dataset.key];const down=e=>{e.preventDefault();keys[code]=true};const up=e=>{e.preventDefault();keys[code]=false};b.addEventListener('touchstart',down,{passive:false});b.addEventListener('touchend',up);b.addEventListener('mousedown',down);b.addEventListener('mouseup',up)}
 let lookTouch=null;$('#lookPad').addEventListener('touchstart',e=>lookTouch=e.touches[0]);$('#lookPad').addEventListener('touchmove',e=>{if(!lookTouch)return;const t=e.touches[0];yaw-=((t.clientX-lookTouch.clientX)*.007);pitch=Math.max(-.25,Math.min(.9,pitch-(t.clientY-lookTouch.clientY)*.005));lookTouch=t},{passive:true});
